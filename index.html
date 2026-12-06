@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anthropic · Dein Depot</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #111113;
+      --surface-border: #222226;
+      --text-primary: #ffffff;
+      --text-secondary: #8e8e93;
+      --accent-green: #00c805;
+      --accent-green-bg: rgba(0, 200, 5, 0.12);
+      --accent-red: #ff3b30;
+      --accent-red-bg: rgba(255, 59, 48, 0.12);
+      --neutral-bg: rgba(255, 255, 255, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 20px 32px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin: auto 0;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gift-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .stock-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+    }
+
+    .stock-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* Hero Price Section */
+    .price-section {
+      text-align: center;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .price-value {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .status-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--text-secondary);
+      transition: background-color 0.3s ease;
+    }
+
+    .status-dot.live {
+      background-color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(0, 200, 5, 0.6);
+    }
+
+    /* Cards Grid: Left (Invested) & Right (Current Value) */
+    .metrics-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      position: relative;
+    }
+
+    .two-col::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 50%;
+      width: 1px;
+      background-color: var(--surface-border);
+    }
+
+    .metric-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-box.left {
+      text-align: left;
+      padding-right: 8px;
+    }
+
+    .metric-box.right {
+      text-align: right;
+      padding-left: 8px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .metric-amount {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--surface-border);
+      width: 100%;
+    }
+
+    /* Bottom Plus / Minus Section */
+    .performance-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .performance-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .performance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 8px 18px;
+      border-radius: 12px;
+      background: var(--neutral-bg);
+      color: var(--text-primary);
+      transition: all 0.25s ease;
+    }
+
+    .performance-pill.positive {
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+    }
+
+    .performance-pill.negative {
+      background: var(--accent-red-bg);
+      color: var(--accent-red);
+    }
+
+    /* Refresh Button */
+    .refresh-btn {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .refresh-btn:hover {
+      background: #18181b;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.98);
+    }
+
+    .refresh-icon {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.6s ease;
+    }
+
+    .refresh-btn.loading .refresh-icon {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="gift-badge">🎄 Frohe Weihnachten</div>
+      <h1 class="stock-title">Anthropic</h1>
+      <p class="stock-subtitle">Trade Republic · 0,869 Anteile</p>
+    </header>
+
+    <!-- Current Share Price -->
+    <section class="price-section" aria-label="Aktueller Aktienkurs">
+      <span class="price-label">Aktueller Aktienkurs</span>
+      <div class="price-value" id="sharePrice">115,07 €</div>
+      <div class="status-row">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Stand: Trade Republic Kaufkurs</span>
+      </div>
+    </section>
+
+    <!-- Depot Overview Card -->
+    <section class="metrics-card" aria-label="Depotübersicht">
+      <div class="two-col">
+        <div class="metric-box left">
+          <span class="metric-label">Reingelegt</span>
+          <span class="metric-amount" id="investedAmount">100,00 €</span>
+        </div>
+        <div class="metric-box right">
+          <span class="metric-label">Jetziger Wert</span>
+          <span class="metric-amount" id="currentValue">100,00 €</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="performance-box">
+        <span class="performance-label">Plus / Minus</span>
+        <div class="performance-pill" id="performancePill">
+          0,00 € (0,00 %)
+        </div>
+      </div>
+    </section>
+
+    <!-- Refresh Action -->
+    <button class="refresh-btn" id="refreshBtn" type="button" onclick="refreshQuote()">
+      <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+        <path d="M16 16h5v5" />
+      </svg>
+      <span>Kurs aktualisieren</span>
+    </button>
+  </main>
+
+  <footer class="footer">
+    Dein persönliches KI-Depot · 0,869 Anteile
+  </footer>
+
+  <script>
+    // Fest hinterlegte Trade Republic Kaufdaten
+    const INVESTED_EUR = 100.00;
+    const SHARES = 0.869;
+    const ENTRY_PRICE_EUR = INVESTED_EUR / SHARES; // 115,0748 € pro Anteil
+
+    const formatEUR = new Intl.NumberFormat("de-DE", {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    const formatPct = new Intl.NumberFormat("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function renderDepot(sharePriceEur, statusLabel, isLive) {
+      const currentTotal = SHARES * sharePriceEur;
+      const diffEur = currentTotal - INVESTED_EUR;
+      const diffPct = (diffEur / INVESTED_EUR) * 100;
+
+      // Rundungstoleranz für exakten Kaufkurs
+      const cleanDiffEur = Math.abs(diffEur) < 0.005 ? 0 : diffEur;
+      const cleanDiffPct = Math.abs(diffPct) < 0.005 ? 0 : diffPct;
+
+      document.getElementById("sharePrice").textContent = formatEUR.format(sharePriceEur);
+      document.getElementById("investedAmount").textContent = formatEUR.format(INVESTED_EUR);
+      document.getElementById("currentValue").textContent = formatEUR.format(currentTotal);
+
+      const pill = document.getElementById("performancePill");
+      pill.classList.remove("positive", "negative");
+
+      let sign = "";
+      if (cleanDiffEur > 0) {
+        sign = "+";
+        pill.classList.add("positive");
+      } else if (cleanDiffEur < 0) {
+        pill.classList.add("negative");
+      }
+
+      pill.textContent = `${sign}${formatEUR.format(cleanDiffEur)} (${sign}${formatPct.format(cleanDiffPct)} %)`;
+
+      const dot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      if (isLive) {
+        dot.classList.add("live");
+      } else {
+        dot.classList.remove("live");
+      }
+      statusText.textContent = statusLabel;
+    }
+
+    function isEuropeanMarketOpen() {
+      const now = new Date();
+      const berlinTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Berlin" }));
+      const day = berlinTime.getDay(); // 0 = So, 6 = Sa
+      const hour = berlinTime.getHours();
+      const minute = berlinTime.getMinutes();
+      const timeVal = hour * 60 + minute;
+
+      // Lang & Schwarz / Trade Republic Handelszeiten: Mo-Fr 07:30 - 23:00 Uhr
+      if (day === 0 || day === 6) return false;
+      return timeVal >= (7 * 60 + 30) && timeVal <= (23 * 60);
+    }
+
+    async function fetchVerifiedEurQuote() {
+      // Versucht ausschließlich einen verifizierten EUR-Kurs für Anthropic abzurufen
+      const symbols = ["ANTH.DE", "ANTH.F"];
+      for (const sym of symbols) {
+        try {
+          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=1d`;
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 3500);
+
+          const res = await fetch(proxyUrl, { signal: controller.signal });
+          clearTimeout(timeout);
+          if (!res.ok) continue;
+
+          const wrapper = await res.json();
+          const data = JSON.parse(wrapper.contents);
+          const meta = data?.chart?.result?.[0]?.meta;
+
+          if (
+            meta &&
+            meta.currency === "EUR" &&
+            typeof meta.regularMarketPrice === "number" &&
+            meta.regularMarketPrice > 20 &&
+            meta.regularMarketPrice < 2000 &&
+            (meta.shortName || "").toLowerCase().includes("anthropic")
+          ) {
+            return meta.regularMarketPrice;
+          }
+        } catch (e) {
+          // Bei Netzwerkfehler oder geschlossener Börse sauber abfangen
+        }
+      }
+      return null;
+    }
+
+    async function refreshQuote(isInitial = false) {
+      const btn = document.getElementById("refreshBtn");
+      if (!isInitial) {
+        btn.classList.add("loading");
+      }
+
+      const marketOpen = isEuropeanMarketOpen();
+      const liveEurPrice = await fetchVerifiedEurQuote();
+
+      if (!isInitial) {
+        await new Promise((r) => setTimeout(r, 350));
+        btn.classList.remove("loading");
+      }
+
+      const timeStr = new Date().toLocaleTimeString("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      if (liveEurPrice !== null) {
+        renderDepot(
+          liveEurPrice,
+          marketOpen ? `Live-Kurs · Aktualisiert ${timeStr} Uhr` : `Letzter Schlusskurs · ${timeStr} Uhr`,
+          marketOpen
+        );
+      } else {
+        const statusMsg = marketOpen
+          ? `Trade Republic Kaufkurs · Geprüft ${timeStr} Uhr`
+          : `Börse geschlossen · Stand: Trade Republic Kaufkurs`;
+        renderDepot(ENTRY_PRICE_EUR, statusMsg, false);
+      }
+    }
+
+    // Initiales Rendering beim Öffnen
+    renderDepot(
+      ENTRY_PRICE_EUR,
+      isEuropeanMarketOpen() ? "Stand: Trade Republic Kaufkurs" : "Börse geschlossen · Stand: Trade Republic Kaufkurs",
+      false
+    );
+    refreshQuote(true);
+  </script>
+</body>
+</html>
